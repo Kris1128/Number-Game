@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>听力挑战·数字侦探（鼓励+Play Again）</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e6f9f 0%, #0e4a6e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', cursive, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #fef9e8;
+            border-radius: 72px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.3), inset 0 1px 4px rgba(255, 255, 255, 0.8);
+            padding: 24px 28px 32px;
+            max-width: 750px;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin: 0 0 8px 0;
+            color: #ffb347;
+            text-shadow: 3px 3px 0 #c16f1a;
+            letter-spacing: 2px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #4a6a7f;
+            font-weight: bold;
+            margin-top: -8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            background: #fff2df;
+            border-radius: 48px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.05), 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 6px 16px;
+            border-radius: 40px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #2c5a74;
+            font-size: 1rem;
+        }
+
+        select {
+            background: #ffefcf;
+            border: 2px solid #ffb347;
+            border-radius: 32px;
+            padding: 8px 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+            outline: none;
+            color: #2c3e2f;
+        }
+
+        select:active {
+            transform: scale(0.96);
+        }
+
+        .speaker-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            background: #f7e5cd;
+            border-radius: 100px;
+            padding: 12px 24px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .speaker-btn {
+            background: #ff8c42;
+            border: none;
+            font-size: 1.8rem;
+            padding: 10px 22px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 6px 0 #b45a1a;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-family: inherit;
+        }
+
+        .speaker-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #b45a1a;
+        }
+
+        .listen-hint {
+            background: #ffffffdb;
+            backdrop-filter: blur(4px);
+            padding: 8px 28px;
+            border-radius: 48px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #b45a1a;
+            box-shadow: inset 0 1px 5px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .listen-hint span {
+            font-size: 1.6rem;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .grid-board {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0 10px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 12px;
+            background-color: #ffd89a;
+            padding: 20px;
+            border-radius: 56px;
+            box-shadow: inset 0 0 0 3px white, 0 10px 20px rgba(0,0,0,0.2);
+            width: 100%;
+            justify-content: center;
+        }
+
+        .card {
+            background: #fff9ef;
+            background-image: radial-gradient(circle at 25% 35%, rgba(255,215,150,0.3) 2%, transparent 2.5%);
+            background-size: 18px 18px;
+            border-radius: 20px;
+            box-shadow: 0 8px 0 #a0662c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: #3e2a1f;
+            cursor: pointer;
+            transition: 0.05s linear;
+            aspect-ratio: 1 / 1;
+            min-width: 65px;
+            font-family: monospace;
+            border: 2px solid #f7c56e;
+        }
+
+        @media (max-width: 550px) {
+            .game-container {
+                padding: 16px;
+            }
+            .card {
+                font-size: 1.2rem;
+                min-width: 50px;
+            }
+            .grid {
+                gap: 8px;
+                padding: 12px;
+            }
+            .listen-hint {
+                font-size: 1rem;
+                padding: 6px 20px;
+            }
+            .speaker-btn {
+                font-size: 1.4rem;
+                padding: 8px 16px;
+            }
+        }
+
+        .card.completed {
+            background: #b9d8b3;
+            filter: grayscale(0.2);
+            box-shadow: 0 3px 0 #5a7a4a;
+            transform: translateY(3px);
+            cursor: default;
+            opacity: 0.7;
+            text-decoration: line-through;
+            color: #2c5a2c;
+        }
+
+        .card:active:not(.completed) {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #a0662c;
+        }
+
+        .toast-win {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffd966;
+            color: #b64926;
+            font-weight: bold;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px black;
+            z-index: 200;
+            animation: fadeOutUp 1.5s forwards;
+            pointer-events: none;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        @keyframes fadeOutUp {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-40px);
+                visibility: hidden;
+            }
+        }
+
+        .info-tip {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #4a5b66;
+            background: #e9dfce;
+            border-radius: 28px;
+            padding: 6px;
+        }
+
+        button, select, .card {
+            cursor: pointer;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 16px;
+            color: #886e4e;
+        }
+        
+        .float-tip {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f3b33d;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            z-index: 999;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            color: #2c2c2c;
+            pointer-events: none;
+            animation: fadeUp 1s forwards;
+        }
+        
+        @keyframes fadeUp {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0);}
+            100% { opacity: 0; transform: translateX(-50%) translateY(-35px); visibility: hidden;}
+        }
+        
+        .error-msg {
+            background: #ffb3b3;
+            color: #a0002e;
+            text-align: center;
+            border-radius: 40px;
+            padding: 6px 12px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .victory-btn-container {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0 5px;
+        }
+
+        .play-again-btn {
+            background: #4caf50;
+            border: none;
+            font-size: 1.3rem;
+            padding: 12px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 6px 0 #2e6b2f;
+            font-weight: bold;
+            color: white;
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+
+        .play-again-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 3px 0 #2e6b2f;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameApp">
+    <h1>🎧 英文数字小侦探 🔈</h1>
+    <div class="sub">👂 听英文 → 点正确数字 → 正确后自动播放下一个！</div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>🔢 数字范围</label>
+            <select id="rangeSelect">
+                <option value="1-10">1 ~ 10</option>
+                <option value="11-20">11 ~ 20</option>
+                <option value="1-100">1 ~ 100</option>
+                <option value="tens">20,30,40,50,60,70,80,90</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>📐 网格布局</label>
+            <select id="gridSelect">
+                <option value="3">3 x 3</option>
+                <option value="4">4 x 4</option>
+                <option value="5">5 x 5</option>
+            </select>
+        </div>
+    </div>
+    
+    <div id="globalErrorArea" style="text-align: center; min-height: 40px;"></div>
+
+    <div class="speaker-area">
+        <button class="speaker-btn" id="speakerBtn"> 🔊 Listen Again</button>
+        <div class="listen-hint">
+            <span>🎧</span> 正确后自动播报下一数字，喇叭可重复当前数字
+        </div>
+    </div>
+
+    <div class="grid-board">
+        <div id="gridContainer" class="grid"></div>
+    </div>
+
+    <!-- 用于放置 Play Again 按钮的容器 -->
+    <div id="victoryButtonContainer" class="victory-btn-container"></div>
+
+    <div class="info-tip">
+        🌟 <strong>3x3网格时数字不重复</strong>（特殊数字档除外：20~90这一档允许重复）。<br>
+        ✨ 正确点击数字后，<strong>自动播报下一个随机未完成的英文数字</strong>；如果没听清，按喇叭再听一遍当前数字。<br>
+        🎉 完成任意<strong>整行或整列</strong>，会显示鼓励语并出现 <strong>Play Again</strong> 按钮，点击后开始全新一轮！<br>
+        💖 点错时只会获得鼓励，不会透露正确答案，放心挑战耳朵！
+    </div>
+    <footer>⭐ 每轮随机生成 | 自动播报 + 纯鼓励反馈 | 胜利后可手动开始新对局</footer>
+</div>
+
+<script>
+    // ---------- 游戏核心状态 ----------
+    let currentGridData = [];      
+    let completedStatus = [];      
+    let currentTargetNumber = null;
+    
+    let currentRows = 3;           
+    let currentCols = 3;
+    
+    // 普通范围模式
+    let currentRange = { min: 1, max: 10 };
+    // 特殊数字模式 (20,30,...,90)
+    let isSpecialTens = false;
+    const specialNumbers = [20, 30, 40, 50, 60, 70, 80, 90];
+    
+    let gameActive = true;
+    let allowRepeat = false;        // 普通模式下3x3不允许重复，特殊模式强制重复
+    
+    let victoryTimeout = null;      // 用于清理胜利后的定时器
+    
+    // DOM 元素
+    const rangeSelect = document.getElementById('rangeSelect');
+    const gridSelect = document.getElementById('gridSelect');
+    const speakerBtn = document.getElementById('speakerBtn');
+    const gridContainer = document.getElementById('gridContainer');
+    const globalErrorArea = document.getElementById('globalErrorArea');
+    const victoryButtonContainer = document.getElementById('victoryButtonContainer');
+    
+    // ---------- 辅助函数 ----------
+    function showFloatMessage(msg, isError = false) {
+        const div = document.createElement('div');
+        div.className = 'float-tip';
+        div.innerText = msg;
+        if (isError) {
+            div.style.backgroundColor = '#e07a5f';
+            div.style.color = 'white';
+        } else {
+            div.style.backgroundColor = '#87b87a';
+            div.style.color = 'white';
+        }
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 1000);
+    }
+    
+    function showGlobalError(msg) {
+        globalErrorArea.innerHTML = `<div class="error-msg">⚠️ ${msg}</div>`;
+        gameActive = false;
+        gridContainer.style.pointerEvents = 'none';
+        gridContainer.style.opacity = '0.6';
+    }
+    
+    function clearGlobalError() {
+        globalErrorArea.innerHTML = '';
+        gameActive = true;
+        gridContainer.style.pointerEvents = 'auto';
+        gridContainer.style.opacity = '1';
+    }
+    
+    // 清除胜利等待状态（定时器+按钮）
+    function clearVictoryState() {
+        if (victoryTimeout) {
+            clearTimeout(victoryTimeout);
+            victoryTimeout = null;
+        }
+        victoryButtonContainer.innerHTML = ''; // 移除 Play Again 按钮
+    }
+    
+    // ---------- 数字转英文单词 ----------
+    function numberToEnglish(num) {
+        if (num === 0) return "zero";
+        const belowTwenty = [
+            "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+            "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"
+        ];
+        const tens = [
+            "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"
+        ];
+        if (num < 20) return belowTwenty[num];
+        if (num < 100) {
+            const ten = Math.floor(num / 10);
+            const unit = num % 10;
+            if (unit === 0) return tens[ten];
+            return tens[ten] + " " + belowTwenty[unit];
+        }
+        if (num === 100) return "one hundred";
+        return num.toString();
+    }
+    
+    function speakEnglishNumber(num) {
+        if (!('speechSynthesis' in window)) {
+            console.warn("浏览器不支持语音合成");
+            return;
+        }
+        const englishWords = numberToEnglish(num);
+        const utterance = new SpeechSynthesisUtterance(englishWords);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.85;
+        utterance.pitch = 1.1;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utterance);
+    }
+    
+    // ---------- 网格生成策略 ----------
+    function generateUniqueGrid(rows, cols, min, max) {
+        const totalCells = rows * cols;
+        const availableCount = max - min + 1;
+        if (totalCells > availableCount) {
+            return null;
+        }
+        const candidates = [];
+        for (let i = min; i <= max; i++) {
+            candidates.push(i);
+        }
+        for (let i = candidates.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+        const selected = candidates.slice(0, totalCells);
+        for (let i = selected.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [selected[i], selected[j]] = [selected[j], selected[i]];
+        }
+        const grid = [];
+        let idx = 0;
+        for (let i = 0; i < rows; i++) {
+            const row = [];
+            for (let j = 0; j < cols; j++) {
+                row.push(selected[idx++]);
+            }
+            grid.push(row);
+        }
+        return grid;
+    }
+    
+    function generateRepeatableGrid(rows, cols, min, max) {
+        const grid = [];
+        for (let i = 0; i < rows; i++) {
+            const row = [];
+            for (let j = 0; j < cols; j++) {
+                const randomNum = Math.floor(Math.random() * (max - min + 1)) + min;
+                row.push(randomNum);
+            }
+            grid.push(row);
+        }
+        return grid;
+    }
+    
+    function generateSpecialTensGrid(rows, cols) {
+        const grid = [];
+        const count = specialNumbers.length;
+        for (let i = 0; i < rows; i++) {
+            const row = [];
+            for (let j = 0; j < cols; j++) {
+                const randomIndex = Math.floor(Math.random() * count);
+                row.push(specialNumbers[randomIndex]);
+            }
+            grid.push(row);
+        }
+        return grid;
+    }
+    
+    function generateGridByPolicy() {
+        if (isSpecialTens) {
+            return generateSpecialTensGrid(currentRows, currentCols);
+        } else {
+            if (!allowRepeat) {
+                const grid = generateUniqueGrid(currentRows, currentCols, currentRange.min, currentRange.max);
+                if (!grid) {
+                    showGlobalError(`数字范围 ${currentRange.min}~${currentRange.max} 只有 ${currentRange.max - currentRange.min + 1} 个不同数字，但${currentRows}x${currentRows}网格需要${currentRows*currentCols}个不重复数字。请扩大数字范围或切换为允许重复的范围（如1~100）或使用特殊数字档。`);
+                    return null;
+                }
+                return grid;
+            } else {
+                return generateRepeatableGrid(currentRows, currentCols, currentRange.min, currentRange.max);
+            }
+        }
+    }
+    
+    function resetCompletedStatus(rows, cols) {
+        return Array(rows).fill().map(() => Array(cols).fill(false));
+    }
+    
+    function isAnyRowOrColumnComplete(completed, rows, cols) {
+        for (let i = 0; i < rows; i++) {
+            let rowAll = true;
+            for (let j = 0; j < cols; j++) {
+                if (!completed[i][j]) {
+                    rowAll = false;
+                    break;
+                }
+            }
+            if (rowAll) return true;
+        }
+        for (let j = 0; j < cols; j++) {
+            let colAll = true;
+            for (let i = 0; i < rows; i++) {
+                if (!completed[i][j]) {
+                    colAll = false;
+                    break;
+                }
+            }
+            if (colAll) return true;
+        }
+        return false;
+    }
+    
+    // 自动播报下一个未完成数字
+    function randomSpeakNumber() {
+        if (!gameActive) return;
+        const uncompletedNumbers = [];
+        for (let i = 0; i < currentRows; i++) {
+            for (let j = 0; j < currentCols; j++) {
+                if (!completedStatus[i][j]) {
+                    uncompletedNumbers.push(currentGridData[i][j]);
+                }
+            }
+        }
+        if (uncompletedNumbers.length === 0) {
+            // 如果没有未完成数字，理论上应该已经胜利，但防御
+            if (isAnyRowOrColumnComplete(completedStatus, currentRows, currentCols)) {
+                handleVictory();
+            } else {
+                handleVictory(); // 保险
+            }
+            return;
+        }
+        const randomIndex = Math.floor(Math.random() * uncompletedNumbers.length);
+        const chosenNumber = uncompletedNumbers[randomIndex];
+        currentTargetNumber = chosenNumber;
+        speakEnglishNumber(chosenNumber);
+        const earHint = document.createElement('div');
+        earHint.innerText = '🔊 自动播报... 仔细听！';
+        earHint.style.position = 'fixed';
+        earHint.style.bottom = '100px';
+        earHint.style.left = '50%';
+        earHint.style.transform = 'translateX(-50%)';
+        earHint.style.backgroundColor = '#ffb882';
+        earHint.style.padding = '4px 16px';
+        earHint.style.borderRadius = '30px';
+        earHint.style.fontSize = '0.7rem';
+        earHint.style.zIndex = '999';
+        earHint.style.pointerEvents = 'none';
+        document.body.appendChild(earHint);
+        setTimeout(() => earHint.remove(), 800);
+    }
+    
+    // 重复当前数字（喇叭按钮）
+    function repeatCurrentNumber() {
+        if (!gameActive) return;
+        if (currentTargetNumber !== null) {
+            speakEnglishNumber(currentTargetNumber);
+            const hint = document.createElement('div');
+            hint.innerText = '🔁 再听一遍';
+            hint.style.position = 'fixed';
+            hint.style.bottom = '100px';
+            hint.style.left = '50%';
+            hint.style.transform = 'translateX(-50%)';
+            hint.style.backgroundColor = '#ffb882';
+            hint.style.padding = '4px 16px';
+            hint.style.borderRadius = '30px';
+            hint.style.fontSize = '0.7rem';
+            hint.style.zIndex = '999';
+            hint.style.pointerEvents = 'none';
+            document.body.appendChild(hint);
+            setTimeout(() => hint.remove(), 1000);
+        } else {
+            randomSpeakNumber();
+        }
+    }
+    
+    // 胜利庆祝：显示鼓励语，然后显示 Play Again 按钮
+    function handleVictory() {
+        if (!gameActive) return; // 防止重复触发
+        gameActive = false;      // 禁止继续点击和喇叭
+        
+        // 随机鼓励语
+        const cheers = ["Great!", "Wonderful!", "Awesome!", "Excellent!", "Super!", "Good job!", "You rock!", "Fantastic!"];
+        const randomCheer = cheers[Math.floor(Math.random() * cheers.length)];
+        showWinToast(randomCheer);
+        
+        // 延迟后显示 Play Again 按钮
+        victoryTimeout = setTimeout(() => {
+            // 创建 Play Again 按钮
+            const playAgainBtn = document.createElement('button');
+            playAgainBtn.className = 'play-again-btn';
+            playAgainBtn.innerText = '🎮 Play Again';
+            playAgainBtn.onclick = () => {
+                // 清除胜利状态，重新开始游戏
+                clearVictoryState();
+                refreshGameFromSelections(); // 完全重置游戏
+            };
+            victoryButtonContainer.innerHTML = '';
+            victoryButtonContainer.appendChild(playAgainBtn);
+            victoryTimeout = null;
+        }, 1500); // 鼓励语停留1.5秒后显示按钮
+    }
+    
+    function showWinToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast-win';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1500);
+    }
+    
+    // 点击格子逻辑
+    function onCellClick(row, col) {
+        if (!gameActive) return;
+        if (completedStatus[row][col]) {
+            showFloatMessage("✅ 这个格子已经完成啦！", false);
+            return;
+        }
+        if (currentTargetNumber === null) {
+            randomSpeakNumber();
+            showFloatMessage("🔊 已自动播报一个数字，请仔细听", false);
+            return;
+        }
+        const clickedNumber = currentGridData[row][col];
+        if (clickedNumber === currentTargetNumber) {
+            completedStatus[row][col] = true;
+            renderGrid();
+            if (isAnyRowOrColumnComplete(completedStatus, currentRows, currentCols)) {
+                // 胜利！不再自动下一轮，而是进入庆祝模式
+                handleVictory();
+                return;
+            }
+            currentTargetNumber = null;
+            randomSpeakNumber();
+            showFloatMessage("✔️ 正确！已自动播报下一个数字", false);
+        } else {
+            showFloatMessage("❌ 没点对哦，再按喇叭听一次，加油！", true);
+            const cellDiv = document.querySelector(`.card[data-row='${row}'][data-col='${col}']`);
+            if(cellDiv) {
+                cellDiv.style.transform = 'translateX(4px)';
+                setTimeout(()=> cellDiv.style.transform = '', 150);
+            }
+        }
+    }
+    
+    function renderGrid() {
+        if (!gridContainer) return;
+        if (!currentGridData.length) {
+            gridContainer.innerHTML = '<div style="padding:20px;text-align:center">加载中...</div>';
+            return;
+        }
+        const rows = currentRows;
+        const cols = currentCols;
+        let minWidth = 70;
+        if (cols === 5) minWidth = 60;
+        if (cols === 4) minWidth = 70;
+        if (cols === 3) minWidth = 80;
+        gridContainer.style.gridTemplateColumns = `repeat(${cols}, minmax(${minWidth}px, 95px))`;
+        gridContainer.innerHTML = '';
+        for (let i = 0; i < rows; i++) {
+            for (let j = 0; j < cols; j++) {
+                const num = currentGridData[i][j];
+                const isCompleted = completedStatus[i][j];
+                const card = document.createElement('div');
+                card.className = 'card';
+                if (isCompleted) card.classList.add('completed');
+                card.innerText = num;
+                card.setAttribute('data-row', i);
+                card.setAttribute('data-col', j);
+                card.addEventListener('click', (function(r,c) {
+                    return function() { onCellClick(r,c); };
+                })(i,j));
+                gridContainer.appendChild(card);
+            }
+        }
+    }
+    
+    // 完全重置游戏（清除胜利状态，重新生成棋盘，启用游戏）
+    function refreshGameFromSelections() {
+        // 清除胜利相关状态
+        clearVictoryState();
+        
+        const rangeValue = rangeSelect.value;
+        const gridSize = parseInt(gridSelect.value, 10);
+        currentRows = gridSize;
+        currentCols = gridSize;
+        
+        if (rangeValue === "tens") {
+            isSpecialTens = true;
+            allowRepeat = true;
+            currentRange = { min: 1, max: 10 };
+        } else {
+            isSpecialTens = false;
+            let min = 1, max = 10;
+            if (rangeValue === '1-10') { min = 1; max = 10; }
+            else if (rangeValue === '11-20') { min = 11; max = 20; }
+            else if (rangeValue === '1-100') { min = 1; max = 100; }
+            currentRange = { min, max };
+            allowRepeat = (currentRows !== 3);
+        }
+        
+        const newGrid = generateGridByPolicy();
+        if (!newGrid) {
+            currentGridData = [];
+            completedStatus = [];
+            renderGrid();
+            currentTargetNumber = null;
+            gameActive = false;
+            return;
+        }
+        clearGlobalError();
+        currentGridData = newGrid;
+        completedStatus = resetCompletedStatus(currentRows, currentCols);
+        currentTargetNumber = null;
+        gameActive = true;
+        renderGrid();
+        setTimeout(() => {
+            if (gameActive) {
+                randomSpeakNumber();
+            }
+        }, 100);
+    }
+    
+    function bindEvents() {
+        rangeSelect.addEventListener('change', () => {
+            refreshGameFromSelections();
+        });
+        gridSelect.addEventListener('change', () => {
+            refreshGameFromSelections();
+        });
+        speakerBtn.addEventListener('click', () => {
+            if (!gameActive) return;
+            repeatCurrentNumber();
+        });
+    }
+    
+    function init() {
+        bindEvents();
+        refreshGameFromSelections();
+    }
+    
+    init();
+</script>
+</body>
+</html>
